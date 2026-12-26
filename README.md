@@ -2,30 +2,31 @@
 
 Chuhang Hong, Zhong Yang and Guohui Li
 
-This repository reproduces the reported numerical analyses from archived simulation, measurement and prediction data. The main command runs offline. It requires neither a model checkpoint nor an external service. The Zenodo directory is a separate data deposit prepared for this code.
+This repository reproduces the main numerical results of the article and Supplementary Information from ten core data archives (627,261,023 bytes). The analysis runs offline on a CPU using measured data, saved predictions and simulated responses. No account, GPU, model weights or external API is needed for the analysis.
 
-## Run the numerical analysis
+## Quick start
 
-Keep the archives intact. Place GitHub and Zenodo in the same parent directory. From GitHub, run these commands with 64-bit Python 3.8.10 on Windows.
+1. Download the [core dataset on Zenodo](https://zenodo.org/records/25663224). Place all 87 files in one writable folder named `Zenodo` next to the code folder. If using **Download all**, extract the outer download once. Leave the inner ZIPs and numbered parts intact. If the ten complete ZIPs are already available, those alone also work.
+2. Open PowerShell in the code folder containing `reproduce.py`. The tested environment is 64-bit Python 3.8.10 on Windows. Install the pinned libraries once. Allow 5 GB of free space for assembly and analysis.
+3. Use a new output directory and leave Python assertions enabled.
 
 ```powershell
 python -m venv ../verify
 ../verify/Scripts/python.exe -m pip install -r requirements.txt
 ../verify/Scripts/python.exe -I -B tests/test_core.py
-../verify/Scripts/python.exe -I -B reproduce.py --data ../Zenodo --out ../results --mode all --check-files
+../verify/Scripts/python.exe -I -B tests/test_domain.py
+../verify/Scripts/python.exe -I -B reproduce.py --data ../Zenodo --out ../results --mode core
 ```
 
-Use an empty output directory for each run. Leave Python assertions enabled. Allow 5 GB of temporary space in addition to the release data. The reference environment uses the pinned image-processing libraries for reproducible surface sampling. The optional REPLAY_WORKERS environment variable controls concurrent layer workers. Its default is 3.
+The default `core` mode assembles the numbered parts, checks all ten SHA-256 digests, computes the results and verifies the numerical outputs and source mappings. A successful run ends with `Completed core`. [Validation](validation/README.md) lists the reference results. [core_files.json](core_files.json) maps each ZIP to its parts, sizes and checksums.
 
-| Mode | Work performed |
+| Public mode | Analysis |
 |---|---|
-| summary | Calibration, training controls, material screening, blind searches, candidate ranking, forward overlap, volume counts, channel connectivity and LPBF scores |
-| replay | Summary and local dose accumulation for all eight arms on 120 layers of each of three parts |
-| ct | Summary, twelve volume digests, registered sections and thickness sampling on two prints |
-| fields | Summary, single-line fields, binary masks, teacher features and LPBF mask checks |
-| all | All stages above |
+| `summary` | Calibration, material inference, contour subsets, joint searches, candidate selection, volume counts, channel connectivity and LPBF classification scores |
+| `replay` | Summary plus site-level dose accumulation for eight conditions across 120 layers of each geometry |
+| `core` | Both analyses, example field checks, registered CT sections, wall-thickness statistics and validation against the numerical reference |
 
-Summary reads the ten D1–D9 archives. The integrity flag additionally reads every file listed in SHA256SUMS. The CT and field modes use the respective large files listed in DATA.md.
+The optional `REPLAY_WORKERS` environment variable controls concurrency. The default is three workers.
 
 ## Navigate the study
 
@@ -44,34 +45,27 @@ The runner starts at saved predictions for the descriptor and material networks,
 
 Forward checks start at stored Monte Carlo responses. The runner superposes these responses at individual sites and compares the binary masks to the archived volumes. The CT measurements are independent of the search. The runner does not operate a printer or infer arbitrary new targets without trained models.
 
-Results include metrics.json, material.csv, held_out.csv, equal_budget.csv, per-geometry search records, selection.json, all_groups.csv, recomputed_layers.csv and paired_coordinates.npz.
+## Outputs and scope
 
-## Additional reproducibility checks
+The main output is `metrics.json`. Per-experiment tables include `material.csv`, `held_out.csv`, `equal_budget.csv`, `selection.json`, `recomputed_layers.csv`, `ct_sections.csv`, `ct_orientation.csv` and `ct_relative_um.csv`. Five- and three-class predictions are written to separate CSV files.
 
-The full replay uses stored, independently optimized site assignments. To re-optimize all nine design controls over all 120 layers and compare every assignment, use the numerical environment.
+The 100,000-sample index supports the reported dimension and split analyses. Only selected dose-field examples are included. Registered regions for two printed specimens and archived probe measurements support the 60-section comparison and the 13,440 paired locations. The core run recomputes simulated thickness and measured thickness summaries. It starts after CT registration and measurement of the printed walls.
+
+The full single-line fields, raw CT scans, training features, full LPBF mask collection and model weights are outside this deposit. The extended modes `ct`, `fields` and `all` and the scripts under `training/` require additional inputs. The public workflow does not require these modes. Some supplementary architecture screens are provided as published summary tables.
+
+## Optional layout checks
+
+These commands use the same ten archives after the core run. The first independently optimizes the 1,080 control layouts. The second examines a single layer.
 
 ```powershell
 ../verify/Scripts/python.exe -I -B design/verify_layouts.py --data ../Zenodo --workers 4
 ../verify/Scripts/python.exe -I -B design/layout.py --data ../Zenodo --geometry diamond --arm pair --layer 8
 ```
 
-For optional training or photon simulation, install requirements-training.txt separately in Python 3.10 with an appropriate CUDA build. Choose new private working directories outside the repository.
-
-```powershell
-python -I training/train_material.py --data ../Zenodo --work ../private_material --device cuda
-python -I training/train_lpbf.py --data ../Zenodo --work ../private_lpbf --device cuda
-python -I design/monte_carlo.py --data ../Zenodo --batch 0 --out ../optical_check --check
-```
-
-The material program fits the four Fig. 4d objectives from frozen model features. The LPBF program trains the paired five-state models. The three-class study is reproduced from saved folds. Training all upstream feature extractors, repeating architecture screens and regenerating experimental scans are outside the offline test. New training runs can write private model files. Keep them separate from both release directories.
-
-The optional training/export_responses.py accepts a user-supplied SDF tensor state dictionary and a new output path. The published cache already contains the responses used in the numerical test. See the LPBF attribution file in the data deposit for third-party provenance.
-
-
 ## Licensing and attribution
 
 The research software in this repository is licensed under the [Apache License 2.0](LICENSE).
 The accompanying research data are distributed separately under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 The LPBF data derive from [Ioan-Daniel Crăciun's sph_dataset](https://doi.org/10.57967/hf/8694), Technical University of Munich, under CC BY 4.0.
-The data archive includes the source revision, transformations and attribution in `LPBF_ATTRIBUTION.md`.
+The data archive includes the source revision, transformations and attribution in `source/D9_LPBF_ATTRIBUTION.md` inside `D9_LPBF.zip`.
 Please retain the original attribution when reusing the derived data.

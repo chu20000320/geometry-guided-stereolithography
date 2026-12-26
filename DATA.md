@@ -1,6 +1,6 @@
 # Data for geometry-guided inverse design in ceramic stereolithography
 
-Use the archives with the accompanying GitHub source. Keep the large NPZ shards and CT archives intact. The command in README.md reads the compressed files directly. The outer inventory contains byte sizes and SHA-256 digests. The code repository includes a separate member index and figure map.
+The public deposit comprises ten ZIP archives in nine data groups. The six larger archives are split into numbered parts for transfer. Keep all 87 files together. The core command in [README.md](README.md) reassembles the original archives with SHA-256 verification. The [file index](file_index.csv) covers their 853 members. The [figure map](figure_map.csv) identifies the source records and analysis scope of each panel and table.
 
 | Archive | Contents |
 |---|---|
@@ -14,10 +14,6 @@ Use the archives with the accompanying GitHub source. Keep the large NPZ shards 
 | D7_tomography.zip | CT registrations, paired coordinates, CT sections, wall measurements and the specimen photograph |
 | D8_agents.zip | Reviewed role exchanges, state transitions and three frozen execution plans |
 | D9_LPBF.zip | LPBF five-state and three-class records, cross-validation outputs, labels, frame IDs and attribution |
-| SLA_*.npz | 50 losslessly encoded shards of 2,000 simulations each |
-| CT_*.zip | 12 volumes, 512 cubed, unsigned 16-bit voxels with 20 micrometre pitch |
-| Training_features.zip | Mask bits, example indices and teacher activations |
-| LPBF_masks.npz | Binary masks for 54,595 front-view frames |
 
 The independent design material is stored in D5_design_radial.npz. Its role is to define available local responses. The inferred n and r for each geometry are recorded separately in D6_candidates.csv. Design labels enter the spatial replay after ranking. The suffix channel2 denotes the final non-periodic microchannel.
 
@@ -27,7 +23,7 @@ The original agent exchanges and plan metadata retain their recorded strings, in
 
 The Grid 201 C2/C8 comparison and the C1/C5 frequency analysis use different pairs. The two most frequent contours are used only for the frequency analysis. In the held-out experiment, each material is selected once per subset and may be reused across subsets. The 495 comparisons for pairs share eleven underlying targets.
 
-The LPBF source and modifications are in LPBF_ATTRIBUTION.md. For this release the training array paths are under LPBF/. Supplementary Figs. S18 and S19 use the dataset revision specified there.
+The LPBF source and modifications are in source/D9_LPBF_ATTRIBUTION.md inside D9_LPBF.zip. The LPBF/ folder contains labels, controls, split indices and prediction records. Supplementary Figs. S18 and S19 use the dataset revision specified there.
 
 ## Training objectives in main Fig. 4d
 
@@ -50,9 +46,9 @@ Every row uses material supervision and the four predicted spreads. The baseline
 6. D6_candidates, D6_contours and D6_layers join on geometry and rank. The contour and all-group CSV records use one-based group numbers. The search JSON group arrays use zero-based indices. D6_all_groups includes retrospective tests of the 16 possible settings. Use the assigned setting for the reported candidate overlap.
 7. D7_sections lists both the periodic phase and actual zero-based array index. The conventional section is phase 13 / index 42. D7_section_left and D7_section_right are the unmodified 16-bit images of the two registered sections. print_left and print_right denote the 17:34:02 and 17:57:02 scans. Thickness units are micrometres. D7_specimens is the original second photograph. In top-left pixel coordinates the 300 by 300 windows start at (396,166), (463,696) and (468,1339). No association between a photographic position and a scan identifier is assumed.
 8. D8_request and D8_response record the four original role exchanges. D8_execution contains the checked gyroid settings. The three geometry-specific plans and event logs document execution with the reviewed plan and training bounds. D8_07 files refer to LPBF descriptor review and planning.
-9. D9 files use separate five-state and three-class protocols. Array indices for Fig. S19 are zero-based in LPBF_masks.npz. The class codes in predictions start at zero. The rendered matrix axes start at one. For licence, source and modifications, see D9_LPBF_ATTRIBUTION.md.
+9. D9 files use separate five-state and three-class protocols. The zero-based frame indices for Fig. S19 refer to the original mask collection. The core archive supplies example identifiers and class-specific scores. The class codes in predictions start at zero. The rendered matrix axes start at one. For licence, source and modifications, see D9_LPBF_ATTRIBUTION.md.
 
-The training features include derived, per-observation activations. Model weights are excluded.
+Training activations, the full mask collection and model weights are excluded.
 
 ## Reproducing the main panels
 
@@ -68,4 +64,4 @@ Use figure_map.csv for panel sources. The D-prefixed source files are under sour
 
 ### Measurements and provenance
 
-D7_raw contains the two registered CT volumes, common coordinates and target reference used for the measurements. In D7_relative_um.csv, inferred refers to the selected gyroid assignment (rank 3). The full original scanner archives remain separate. D7_raw/reference.npz contains the target and sampling geometry. The simulated surfaces are in D6_raw/gyroid_volumes.npz.
+D7_raw contains the two registered binary regions (60 by 300 by 300), measured wall thicknesses, common coordinates and target reference used for the measurements. In D7_relative_um.csv, inferred refers to the selected gyroid assignment (rank 3). The full original scanner archives remain separate. D7_raw/reference.npz contains the target and sampling geometry. The simulated surfaces are in D6_raw/gyroid_volumes.npz.

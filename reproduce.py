@@ -40,7 +40,7 @@ def run():
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
-        "--mode", choices=["summary", "ct", "replay", "fields", "all"], default="summary"
+        "--mode", choices=["core", "summary", "ct", "replay", "fields", "all"], default="core"
     )
     parser.add_argument("--check-files", action="store_true")
     args = parser.parse_args()
@@ -53,7 +53,17 @@ def run():
     if list(result.iterdir()):
         raise ValueError("Use a new or empty output folder.")
     mode = args.mode
-    if args.check_files:
+    if mode in ("all", "ct", "fields"):
+        required = []
+        if mode in ("all", "ct"):
+            required += ["CT_173402.zip", "CT_175702.zip"]
+        if mode in ("all", "fields"):
+            required += ["SLA_000000_001999.npz", "Training_features.zip", "LPBF_masks.npz"]
+        if any(not (data / name).exists() for name in required):
+            parser.error("This extended mode requires additional source files. Use --mode core for the public dataset.")
+    from core_data import prepare, check_examples
+    prepare(data)
+    if args.check_files and mode in ("all", "ct", "fields"):
         for line in (data / "SHA256SUMS").read_text().splitlines():
             hexdigest, name = line.split("  ", 1)
             assert Path(name).name == name
@@ -85,10 +95,12 @@ def run():
                 del x
                 if row["role"] not in ["before", "after"]:
                     vol.unlink()
+        if mode == "core":
+            check_examples(root)
         jobs = ["main_metrics", "lpbf", "contrasts", "decisions", "benchmarks", "supplement"]
-        if mode in ("all", "ct"):
+        if mode in ("all", "ct", "core"):
             jobs.append("tomography")
-        if mode in ("all", "replay"):
+        if mode in ("all", "replay", "core"):
             jobs.append("replay")
         if mode in ("all", "fields"):
             jobs.extend(["fields", "training_data"])
@@ -96,12 +108,16 @@ def run():
             start = time.monotonic()
             module = importlib.import_module("curing." + name)
             summary[name] = module.verify(
-                *([data] if name in ("fields", "training_data") else []), root, result
+                *([data] if name in ("fields", "training_data") else []), root, result,
+                **({"raw_scans": mode != "core"} if name == "tomography" else {})
             )
             print(name, "OK", round(time.monotonic() - start, 1), "seconds", flush=True)
             (result / "metrics.json").write_text(
                 json.dumps(summary, indent=2, allow_nan=False), encoding="utf8"
             )
+    if mode == "core":
+        from tests.check_release import check
+        check(data, result)
     print("Completed", mode, flush=True)
 
 
