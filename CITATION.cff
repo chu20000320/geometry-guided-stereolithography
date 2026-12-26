@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the article and data associated with this research software."
+title: "Geometry-guided inverse design of materials and processing conditions for ceramic stereolithography"
+type: software
+authors:
+  - given-names: Chuhang
+    family-names: Hong
+  - given-names: Zhong
+    family-names: Yang
+  - given-names: Guohui
+    family-names: Li
+
+license: Apache-2.0
+repository-code: "https://github.com/chu20000320/geometry-guided-stereolithography"
