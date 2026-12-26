@@ -75,7 +75,7 @@ def walls(a, thr):
     return (e + f) * 1000
 
 
-def verify(root, result):
+def verify(root, result, raw_scans=True):
     Q = root / "CT"
     source = root / "source"
     probes_table = pd.read_csv(source / "D7_probes.csv")
@@ -94,6 +94,8 @@ def verify(root, result):
         score = ((x & y).sum((1, 2)) / (x | y).sum((1, 2)))[planes]
         np.testing.assert_allclose(score, index[col])
         scores.append(score)
+    index[["before", "after"]] = np.column_stack(scores)
+    index.to_csv(result / "ct_sections.csv", index=False)
     selected = read(result / "selection.json")["gyroid"]["rank"]
     with np.load(source / "D6_raw/gyroid_volumes.npz") as data:
         vs = [
@@ -119,6 +121,9 @@ def verify(root, result):
         u = np.load(source / "D7_raw" / (t + ".npz"))
         assert not u["exclude"][tuple(probes[i].T)].any()
         np.testing.assert_allclose(v[j], u["t_um"][i])
+        # In the public release, registered masks and measured probes are the CT inputs.
+        if not raw_scans:
+            continue
         info = json.loads((source / ("D7_" + t + "_registration.json")).read_text())
         R, s, center = [np.asarray(info[k]) for k in ["R", "centered_phase", "center"]]
         volume = np.load(Q / (t + ".npy"), mmap_mode="r")
@@ -132,12 +137,17 @@ def verify(root, result):
     med = np.median(v, axis=1)
     for name, delta in [("orientation", 0), ("relative_um", med)]:
         df = pd.read_csv(source / ("D7_" + name + ".csv"))
+        estimates = []
         for j in range(9):
             sel = (a >= 10 * j) & (a < (10 * j + 10 if j < 8 else 91))
             assert sel.sum() == df.locations[j]
             np.testing.assert_allclose(
                 np.median(v[:, sel], axis=1) - delta, df.loc[j, cols].values, atol=1e-6
             )
+
+            estimates.append(np.median(v[:, sel], axis=1) - delta)
+        df[cols] = np.asarray(estimates)
+        df.to_csv(result / ("ct_" + name + ".csv"), index=False)
 
     with np.load(source / "D7_raw/paired_coordinates.npz") as reference, np.load(result / "paired_coordinates.npz") as measured:
         for k in reference.files:
