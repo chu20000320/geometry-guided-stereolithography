@@ -58,6 +58,11 @@ def check(data, results):
             assert abs(got-reference)<1.e-7,(got,reference)
         else:
             assert got==reference,(got,reference)
+    # The extended run also audits every original simulation and training array.
+    if "fields" not in metrics and "training_data" not in metrics:
+        expected.pop("fields")
+        expected.pop("training_data")
+    assert metrics.keys() == expected.keys()
     compare(metrics,expected)
     print(len(refs),"panel and table entries,",count,"archive members, numerical checks passed")
 
