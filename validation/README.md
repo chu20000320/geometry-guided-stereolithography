@@ -2,21 +2,23 @@
 
 The reference was generated with a separate 64-bit Windows Python 3.8.10 environment containing the packages in requirements-windows-py38.txt. The runner used isolated mode with assertion checks enabled. Network services and model weights were not used in this run.
 
+The core run uses ten public data archives. Its eight numerical sections are compared to the corresponding sections in expected_metrics.json. The two extended audits (fields and training_data) require the original arrays and are excluded from the core comparison. The CT comparison starts with registered regions and measured probes.
+
 Run these commands from the repository with the numerical environment active.
 
 ```powershell
 python -I -B tests/test_core.py
 python -I -B tests/test_domain.py
-python -I -B reproduce.py --data ../Zenodo --out ../results --mode all --check-files
+python -I -B reproduce.py --data ../Zenodo --out ../results --mode core
 python -I -B tests/check_release.py --data ../Zenodo --results ../results
 ```
 
-The first two tests check thresholding, group order, geometry, dose addition, cached input identity, inward rounding, range rejection and feasible-set intersections. The final check verifies the figure map, archive member names, byte counts and digests. It also compares the newly computed metrics with expected_metrics.json, the output of the reference run. Each analysis module checks the underlying study records before writing metrics. The metrics file is used only for regression testing.
+The first two tests check thresholding, group order, geometry, dose addition, cached input identity, inward rounding, range rejection and feasible-set intersections. The core command performs the last check automatically. To repeat it separately, use the final command above. The check verifies the figure map, archive member names, byte counts and digests. It also compares the newly computed metrics with expected_metrics.json, the output of the reference run. Each analysis module checks the underlying study records before writing metrics. The metrics file is used only for regression testing.
 
 | Quantity | Reference |
 |---|---:|
-| Single-line field and mask pairs | 100,000 |
-| Reference training pairs / validation pairs | 79,994 / 9,959 |
+| Indexed single-line simulations | 100,000 |
+| Eligible training pairs / validation pairs | 79,994 / 9,959 |
 | Matched test targets | 2,048 |
 | Subsets of the gyroid contour set | 2,047 |
 | Predicted feasible grid points for C2, C8, C2 and C8, all contours | 314, 107, 78, 53 |
@@ -35,4 +37,3 @@ The two methods in Fig. 5e each use 1,024 SDF evaluations per task. The aggregat
 The optional design/verify_layouts.py command compares independent optimizations with the archived D5 site maps. Its results are separate from the forward replay. The comparison uses exact assignment equality, including indices of skipped sites.
 
 The supplementary architecture and approximate-field screens include summary-only records where per-example data were unavailable in the supplement. Code for the original internal agent service, private checkpoints, credentials and instrument control is excluded. The reviewed agent decisions are sufficient to reproduce the numerical workflow from the saved proposals.
-
