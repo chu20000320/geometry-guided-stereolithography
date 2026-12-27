@@ -5,8 +5,8 @@ Fig. 1c,Concept illustration,,,,Schematic
 Fig. 1d,Concept illustration,,,,Schematic
 Fig. 1e,Independent example of dose superposition,D1_calibration.zip,F1/layer8.npz | F1/layer8_plotted_profiles.csv,curing/decisions.py,Numerical replay
 Fig. 2a,Model development,D4_material.zip,source/D4_objectives.csv | F4/tables.npz,training/train_material.py,Method diagram
-Fig. 2b,Response design,D5_design.zip,source/D5_design_radial.npz,design/layout.py,Method diagram
-Fig. 2c,Blind inversion,D6_inference.zip | D8_agents.zip,source/D6_target_masks.npz | source/D8_execution.json,curing/decisions.py | curing/search.py,Method diagram
+Fig. 2b,Response design,D5_design.zip,source/D5_bank.npz | source/D5_pool.csv,design/layout.py,Method diagram
+Fig. 2c,Blind inversion,D6_inference.zip | D8_agents.zip,source/D6_target_masks.npz | source/D8_configuration.json,curing/decisions.py | curing/search.py,Method diagram
 Fig. 2d,Forward selection,D6_inference.zip,source/D6_candidates.csv,curing/decisions.py | curing/replay.py,Method diagram
 Fig. 3a,SEM and simulation,D1_calibration.zip,source/D1_case1_sem.png | source/D1_case2_sem.png | source/D1_single_line.csv,,Images and measurements
 Fig. 3b,Single-line dimensions,D1_calibration.zip,source/D1_single_line.csv,curing/main_metrics.py,Numerical replay
@@ -16,62 +16,96 @@ Fig. 4a,Field-derived inputs,D3_pairs.zip,source/D3_material_true.csv | source/D
 Fig. 4b,Spread definition,D3_pairs.zip,source/D3_example.npz,core_data.py,Archived example and consistency check
 Fig. 4c,Matched contours,D3_pairs.zip,source/D3_paired_spreads.csv,curing/main_metrics.py,Numerical replay
 Fig. 4d,"Base, FC, FD and FC+FD",D4_material.zip,source/D4_objectives.csv | F4/strict_predictions.csv,curing/contrasts.py,Numerical replay
-Fig. 5a,Gyroid layout,D5_design.zip | D6_inference.zip,source/D6_raw/gyroid_volumes.npz | source/D5_decomposition.npz | source/D5_design_radial.npz | source/D5_gyroid_sites.npz,curing/replay.py | design/layout.py,Numerical replay
-Fig. 5b,Response frequency,D5_design.zip,source/D5_site_counts.csv | source/D5_responses.csv | source/D5_gyroid_sites.npz,curing/replay.py,Numerical replay
-Fig. 5c,Material intersection,D6_inference.zip,source/D6_grid_gyroid_compatibility.csv | source/D6_grid_gyroid_frequency.csv | source/D6_raw/benchmark/grid_201.npz,curing/benchmarks.py,Numerical replay
-Fig. 5d,Held-out contours,D6_inference.zip,source/D6_grid_subsets.csv | source/D6_grid_gyroid_mc_all_heldout.csv | source/D6_grid_curve.csv | source/D6_raw/benchmark/grid_101.npz,curing/benchmarks.py,Numerical replay
-Fig. 5e,Matched budgets,D6_inference.zip | D6_responses.zip,source/D6_grid_paired_MC.csv | source/D6_grid_paired_tasks.csv | source/D6_raw/benchmark/paired_inputs.npz,curing/benchmarks.py,Numerical replay
-Fig. 5f,Candidate selection,D6_inference.zip | D6_responses.zip | D8_agents.zip | D5_design.zip,source/D6_search.json | source/D6_contours.csv | source/D6_candidates.csv | source/D6_layers.csv | source/D6_target_masks.npz | source/D6_raw/stage2/gyroid/rank3.npz,curing/decisions.py | curing/replay.py,Numerical replay
-Fig. 6a,Geometries,D6_inference.zip | D5_design.zip,source/D6_raw/gyroid_volumes.npz | source/D6_raw/diamond_volumes.npz | source/D6_raw/channel2_volumes.npz | source/D6_candidates.csv | source/D6_channel2_connectivity.csv,curing/geometry.py | curing/replay.py,Numerical replay
-Fig. 6b,Response-count controls,D5_design.zip | D6_inference.zip,source/D6_cross_summary.csv | source/D5_gyroid_main_results.csv,curing/replay.py,Numerical replay
-Fig. 6c,Channel connectivity,D6_inference.zip,source/D6_raw/channel2_volumes.npz | source/D6_channel_check.json | source/D6_channel2_connectivity.csv,curing/supplement.py,Numerical replay
-Fig. 6d,CT volumes,D7_tomography.zip,source/D7_raw/173402.npz | source/D7_raw/175702.npz | source/D7_scans.csv,curing/tomography.py,Scan metadata and selected registered regions only. Full scan renderings excluded.
-Fig. 6e,Matched sections,D7_tomography.zip,source/D7_section_left.tif | source/D7_section_right.tif | source/D7_raw/reference.npz | source/D7_sections.csv,curing/tomography.py,Numerical replay
-Fig. 6f,Section IoU,D7_tomography.zip,source/D7_sections.csv | source/D7_raw/paired_coordinates.npz | source/D7_raw/173402.npz | source/D7_raw/175702.npz | source/D7_raw/reference.npz,curing/tomography.py,Numerical replay
-Fig. 6g,Relative median thickness,D6_inference.zip | D7_tomography.zip,source/D7_probes.csv | source/D7_orientation.csv | source/D7_relative_um.csv | source/D7_reference_medians_um.csv | source/D6_raw/gyroid_volumes.npz | source/D7_raw/paired_coordinates.npz,curing/tomography.py,Numerical replay
-Supplementary Fig. S1,Single-line measurements and residuals by formulation,D1_calibration.zip,source/D1_single_line.csv | source/D1_case1_sem.png | source/D1_case2_sem.png,curing/main_metrics.py,Source records and related checks
-Supplementary Fig. S2,Parameter coverage and cross-sectional dimensions,D2_simulation.zip,source/D2_index.csv | source/D2_response_bins.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Fig. S3,Repeatability of the curing dimensions across simulation seeds,D2_simulation.zip,source/D2_repeated_seeds.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Fig. S4,Examples and material differences in contour pairing,D2_simulation.zip | D3_pairs.zip,source/D3_split_and_pairs.csv | source/D2_index.csv | source/D3_example.npz,curing/main_metrics.py,Source records and related checks
-Supplementary Fig. S5,Error distributions and group-specific effects of a companion,D3_pairs.zip,source/D3_paired_spreads.csv | source/D3_group_errors.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Fig. S6,Information supplied during training and paired material errors,D4_material.zip,source/D4_objectives.csv | source/D4_matched_predictions.csv,curing/contrasts.py,Source records and related checks
-Supplementary Fig. S7,Field fidelity and material prediction under different input choices,D4_material.zip,source/D4_approximate_field.csv | source/D4_approximate_spread.csv | source/D4_scores.csv,curing/supplement.py,Source records and related checks
-Supplementary Fig. S8,Decisions and numerical execution for the eleven-contour gyroid,D6_inference.zip | D8_agents.zip | D6_responses.zip,source/D8_execution.json | source/D8_gyroid_events.json | source/D6_search.json | source/D6_candidates.csv,curing/decisions.py,Source records and related checks
-Supplementary Fig. S9,Layer-wise placement of exposures throughout the gyroid,D5_design.zip,source/D5_optimization.csv | source/D5_site_counts.csv,curing/replay.py,Source records and related checks
-Supplementary Fig. S10,Individual responses and their contributions to the gyroid,D5_design.zip,source/D5_responses.csv | source/D5_design_radial.npz | source/D5_decomposition.npz | source/D5_masks.npz,curing/replay.py,Source records and related checks
-Supplementary Fig. S11,Signed distance and boundary prediction across printing groups,D5_design.zip | D6_inference.zip,source/D5_masks.npz | source/D6_sdf.json,curing/supplement.py,Source records and related checks
-Supplementary Fig. S12,Equal-budget comparison and gyroid search trajectory,D6_inference.zip | D6_responses.zip,source/D6_grid_paired_MC.csv | source/D6_search.json | source/D6_candidates.csv,curing/benchmarks.py | curing/decisions.py,Source records and related checks
-Supplementary Fig. S13,Contour reconstructions and the full printing-group comparison,D6_inference.zip | D6_responses.zip,source/D6_all_groups.csv | source/D6_contours.csv | source/D6_target_masks.npz,curing/decisions.py,Source records and related checks
-Supplementary Fig. S14,Layer-resolved geometric errors for the FC+FD candidates,D6_inference.zip,source/D6_layers.csv | source/D6_raw/gyroid_volumes.npz,curing/replay.py,Source records and related checks
-Supplementary Fig. S15,Printed gyroids and reconstructed scan volumes,D7_tomography.zip,source/D7_scans.csv | source/D7_scan_index.csv | source/D7_specimens.jpg,curing/tomography.py,Scan metadata and selected registered regions only. Full scan renderings excluded.
-Supplementary Fig. S16,Registered sections and agreement over a complete period,D7_tomography.zip,source/D7_sections.csv | source/D7_section_left.tif | source/D7_section_right.tif,curing/tomography.py,Source records and related checks
-Supplementary Fig. S17,Wall sampling and inclination-dependent thickness,D7_tomography.zip,source/D7_probes.csv | source/D7_orientation.csv | source/D7_relative_um.csv | source/D7_reference_medians_um.csv,curing/tomography.py,Source records and related checks
-Supplementary Fig. S18,Transfer of the agent workflow to LPBF state classification,D9_LPBF.zip,source/D9_paired_runs.csv | source/D9_five_class_percent.csv | source/D9_five_class_f1.csv | source/D9_three_class.csv | source/D9_keyhole_probabilities.csv | source/D9_keyhole_detections.csv,curing/lpbf.py,Source records and related checks
-Supplementary Fig. S19,Melt masks and class-specific predictions on the five-class test set,D9_LPBF.zip,source/D9_example_frames.csv | source/D9_five_class_percent.csv,curing/lpbf.py,Example identifiers and class scores. Full mask collection excluded.
-Supplementary Table S1,Alumina formulations used in the experimental replay,D1_calibration.zip,source/D1_single_line.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Table S2,Measured and simulated dimensions for all 28 exposure conditions,D1_calibration.zip,source/D1_single_line.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Table S3,Formulation residuals and sensitivity to the resin mixing rule,D1_calibration.zip,source/D1_recipe_residuals.csv | source/D1_single_line.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Table S4,Composition and numerical settings for the mixed-particle simulations,D2_simulation.zip,source/D2_group_coverage.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Table S5,Counts within printing groups and conditional response bins,D2_simulation.zip,source/D2_index.csv | source/D2_response_bins.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Table S6,"Contour pairs available for training, validation and testing",D3_pairs.zip | D4_material.zip,source/D3_split_and_pairs.csv | source/D4_matched_predictions.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Table S7,Material inference on matched targets across four architectures,D3_pairs.zip,source/D3_material_architectures.csv,,Archived comparison
-Supplementary Table S8,Distribution of lateral spread errors for the matched input comparison,D3_pairs.zip,source/D3_descriptor_errors.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Table S9,Input controls and training settings for material estimation,D3_pairs.zip,source/D3_material_predicted.csv | source/D3_material_none.csv | source/D3_material_true.csv,curing/main_metrics.py,Source records and related checks
-Supplementary Table S10,Three paired training runs for each material objective,D4_material.zip,source/D4_objectives.csv | source/D4_matched_predictions.csv,curing/contrasts.py,Source records and related checks
-Supplementary Table S11,Dose-field recovery and downstream material estimation,D4_material.zip,source/D4_scores.csv | source/D4_approximate_field.csv | source/D4_approximate_spread.csv,curing/supplement.py,Source records and related checks
-Supplementary Table S12,"Joint field training, separate spread supervision and teacher features",D4_material.zip,source/D4_key.csv | source/D4_scores.csv | source/D4_matched_predictions.csv,curing/supplement.py,Source records and related checks
-Supplementary Table S13,Information available to each agent role,D8_agents.zip | D6_responses.zip,source/D8_execution.json | source/D8_07_plan.json | source/D8_07_features.json,curing/decisions.py,Source records and related checks
-Supplementary Table S14,Gyroid execution plan and registered prediction interfaces,D6_inference.zip | D8_agents.zip | D6_responses.zip,source/D8_execution.json | source/D8_gyroid_plan.json | source/D6_search.json,curing/decisions.py,Source records and related checks
-Supplementary Table S15,Gyroid geometry and layer design settings,D5_design.zip,source/D5_design_radial.npz | source/D5_optimization.csv | source/D5_responses.csv,curing/replay.py,Source records and related checks
-Supplementary Table S16,Occurrence and dimensions of each response in the selected design,D5_design.zip,source/D5_responses.csv | source/D5_masks.npz,curing/replay.py,Source records and related checks
-Supplementary Table S17,Boundary prediction and allocation of the search budget,D6_inference.zip | D6_responses.zip,source/D6_sdf.json | source/D6_budget.csv | source/D6_grid_paired_MC.csv,curing/decisions.py | curing/supplement.py,Source records and related checks
-Supplementary Table S18,Equal-budget reconstruction of eight held-out contour sets,D6_inference.zip | D6_responses.zip,source/D6_grid_paired_MC.csv | source/D6_grid_paired_tasks.csv | source/D6_task_generation.csv,curing/benchmarks.py,Source records and related checks
-Supplementary Table S19,Candidate verification and selection for the three geometries,D6_inference.zip | D6_responses.zip,source/D6_candidates.csv | source/D6_layers.csv | source/D6_channel2_connectivity.csv,curing/decisions.py | curing/replay.py,Source records and related checks
-Supplementary Table S20,Gyroid printing groups and Monte Carlo contour overlap,D6_inference.zip | D6_responses.zip,source/D6_contours.csv | source/D6_all_groups.csv | source/D6_selected_contours.csv,curing/decisions.py,Source records and related checks
-Supplementary Table S21,Acquisition order and use of the twelve micro-CT scans,D7_tomography.zip,source/D7_scans.csv | source/D7_scan_index.csv,curing/tomography.py,Source records and related checks
-Supplementary Table S22,Registration phase and full-window cross-sectional agreement,D7_tomography.zip,source/D7_173402_registration.json | source/D7_175702_registration.json | source/D7_sections.csv,curing/tomography.py,Source records and related checks
-Supplementary Table S23,Absolute and relative median wall thickness by inclination,D7_tomography.zip,source/D7_orientation.csv | source/D7_relative_um.csv | source/D7_reference_medians_um.csv | source/D7_probes.csv,curing/tomography.py,Source records and related checks
-Supplementary Table S24,Five-state LPBF data partitions and reviewed descriptors,D8_agents.zip | D9_LPBF.zip,source/D9_counts.csv | source/D8_07_features.json,curing/lpbf.py,Source records and related checks
-Supplementary Table S25,Paired five-state scores and class-specific F1 differences,D9_LPBF.zip,source/D9_paired_runs.csv | source/D9_five_class_f1.csv,curing/lpbf.py,Source records and related checks
-Supplementary Table S26,Three-class LPBF macro F1 by held-out fold and pooled across folds,D9_LPBF.zip,source/D9_three_class.csv | source/D9_three_class_predictions.csv,curing/lpbf.py,Source records and related checks
-Supplementary Table S27,Keyhole detection on manually verified frames,D9_LPBF.zip,source/D9_three_class_predictions.csv | source/D9_keyhole_detections.csv | source/D9_keyhole_probabilities.csv,curing/lpbf.py,Source records and related checks
+Fig. 5a,Geometry and shared-material inference,D5_design.zip,source/D5_gyroid_radial.npz,reproduce.py,Source record
+Fig. 5a,Geometry and shared-material inference,D5_design.zip,source/D5_gyroid_kernels.npz,reproduce.py,Source record
+Fig. 5a,Geometry and shared-material inference,D5_design.zip,source/D5_decomposition.npz,reproduce.py,Source record
+Fig. 5a,Geometry and shared-material inference,D5_design.zip,source/D5_responses.csv,reproduce.py,Source record
+Fig. 5a,Geometry and shared-material inference,D6_inference.zip,source/D6_target_masks.npz,reproduce.py,Source record
+Fig. 5a,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid_volumes.npz,reproduce.py,Source record
+Fig. 5b,Geometry and shared-material inference,D5_design.zip,source/D5_gyroid_sites.npz,reproduce.py,Source record
+Fig. 5b,Geometry and shared-material inference,D5_design.zip,source/D5_site_counts.csv,reproduce.py,Source record
+Fig. 5b,Geometry and shared-material inference,D5_design.zip,source/D5_layers.csv,reproduce.py,Source record
+Fig. 5b,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid_volumes.npz,reproduce.py,Source record
+Fig. 5c,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/grid_201.npz,reproduce.py,Source record
+Fig. 5c,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/Fig5c_all12_pass.csv,reproduce.py,Source record
+Fig. 5c,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/Fig5c_maps.csv,reproduce.py,Source record
+Fig. 5d,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/grid_101.npz,reproduce.py,Source record
+Fig. 5d,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/curve.csv,reproduce.py,Source record
+Fig. 5d,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/subsets.csv,reproduce.py,Source record
+Fig. 5d,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/heldout.csv,reproduce.py,Source record
+Fig. 5d,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/diagnostic_only.csv,reproduce.py,Source record
+Fig. 5d,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/forward/grid_9797.npz,reproduce.py,Source record
+Fig. 5d,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/forward/grid_9801.npz,reproduce.py,Source record
+Fig. 5d,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/forward/grid_9898.npz,reproduce.py,Source record
+Fig. 5d,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/grid/forward/grid_9999.npz,reproduce.py,Source record
+Fig. 5e,Geometry and shared-material inference,D6_inference.zip,source/D6_grid_paired_MC.csv,reproduce.py,Source record
+Fig. 5e,Geometry and shared-material inference,D6_inference.zip,source/D6_grid_paired_summary.csv,reproduce.py,Source record
+Fig. 5e,Geometry and shared-material inference,D6_inference.zip,source/D6_grid_paired_tasks.csv,reproduce.py,Source record
+Fig. 5e,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/benchmark/paired_freeze.json,reproduce.py,Source record
+Fig. 5e,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/benchmark/paired_history.json,reproduce.py,Source record
+Fig. 5e,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/benchmark/paired_inputs.npz,reproduce.py,Source record
+Fig. 5e,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/benchmark/paired_selection.json,reproduce.py,Source record
+Fig. 5e,Geometry and shared-material inference,D6_inference.zip,source/D6_task_generation.csv,reproduce.py,Source record
+Fig. 5e,Geometry and shared-material inference,D6_inference.zip,source/D6_target_masks.npz,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_all_groups.csv,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_target_masks.npz,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid/masks1.npz,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid/masks2.npz,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid/masks3.npz,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid/masks4.npz,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_contours.csv,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_candidates.csv,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid/search.json,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid/rank1.npz,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid/rank2.npz,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid/rank3.npz,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_raw/gyroid/rank4.npz,reproduce.py,Source record
+Fig. 5f,Geometry and shared-material inference,D6_inference.zip,source/D6_candidate_layers.csv,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D6_inference.zip,source/D6_raw/channel2_volumes.npz,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D6_inference.zip,source/D6_raw/diamond_volumes.npz,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D6_inference.zip,source/D6_raw/gyroid_volumes.npz,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D6_inference.zip,source/D6_candidates.csv,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D6_inference.zip,source/D6_channel_lumen.csv,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D6_inference.zip,source/D6_channel_projections.npz,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D6_inference.zip,source/D6_channel_sections.npz,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D5_design.zip,source/D5_selection.csv,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D6_inference.zip,source/D6_raw/channel2/search.json,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D6_inference.zip,source/D6_raw/diamond/search.json,reproduce.py,Source record
+Fig. 6a,Reconstruction and validation,D6_inference.zip,source/D6_raw/gyroid/search.json,reproduce.py,Source record
+Fig. 6b,Reconstruction and validation,D6_inference.zip,source/D6_cross_summary.csv,reproduce.py,Source record
+Fig. 6b,Reconstruction and validation,D5_design.zip,source/D5_layers.csv,reproduce.py,Source record
+Fig. 6b,Reconstruction and validation,D5_design.zip,source/D5_channel2_sites.npz,reproduce.py,Source record
+Fig. 6b,Reconstruction and validation,D5_design.zip,source/D5_diamond_sites.npz,reproduce.py,Source record
+Fig. 6b,Reconstruction and validation,D5_design.zip,source/D5_gyroid_sites.npz,reproduce.py,Source record
+Fig. 6b,Reconstruction and validation,D5_design.zip,source/D5_single_screen.csv,reproduce.py,Source record
+Fig. 6b,Reconstruction and validation,D5_design.zip,source/D5_single_screen_layers.csv,reproduce.py,Source record
+Fig. 6b,Reconstruction and validation,D5_design.zip,source/D5_channel2_kernels.npz,reproduce.py,Source record
+Fig. 6b,Reconstruction and validation,D5_design.zip,source/D5_diamond_kernels.npz,reproduce.py,Source record
+Fig. 6b,Reconstruction and validation,D5_design.zip,source/D5_gyroid_kernels.npz,reproduce.py,Source record
+Fig. 6c,Reconstruction and validation,D6_inference.zip,source/D6_channel_lumen.csv,reproduce.py,Source record
+Fig. 6c,Reconstruction and validation,D6_inference.zip,source/D6_channel_projections.npz,reproduce.py,Source record
+Fig. 6c,Reconstruction and validation,D6_inference.zip,source/D6_channel_sections.npz,reproduce.py,Source record
+Fig. 6d,Reconstruction and validation,D7_tomography.zip,source/D7_173402_oblique.jpg,reproduce.py,Source record
+Fig. 6d,Reconstruction and validation,D7_tomography.zip,source/D7_175702_oblique.jpg,reproduce.py,Source record
+Fig. 6d,Reconstruction and validation,D7_tomography.zip,source/D7_scans.csv,reproduce.py,Source record
+Fig. 6d,Reconstruction and validation,D7_tomography.zip,source/D7_scan_index.csv,reproduce.py,Source record
+Fig. 6e,Reconstruction and validation,D7_tomography.zip,source/D7_section_left.tif,reproduce.py,Source record
+Fig. 6e,Reconstruction and validation,D7_tomography.zip,source/D7_section_right.tif,reproduce.py,Source record
+Fig. 6e,Reconstruction and validation,D7_tomography.zip,source/D7_raw/173402.npz,reproduce.py,Source record
+Fig. 6e,Reconstruction and validation,D7_tomography.zip,source/D7_raw/175702.npz,reproduce.py,Source record
+Fig. 6e,Reconstruction and validation,D7_tomography.zip,source/D7_raw/paired_coordinates.npz,reproduce.py,Source record
+Fig. 6e,Reconstruction and validation,D7_tomography.zip,source/D7_raw/reference.npz,reproduce.py,Source record
+Fig. 6f,Reconstruction and validation,D7_tomography.zip,source/D7_sections.csv,reproduce.py,Source record
+Fig. 6f,Reconstruction and validation,D7_tomography.zip,source/D7_raw/173402.npz,reproduce.py,Source record
+Fig. 6f,Reconstruction and validation,D7_tomography.zip,source/D7_raw/175702.npz,reproduce.py,Source record
+Fig. 6f,Reconstruction and validation,D7_tomography.zip,source/D7_raw/paired_coordinates.npz,reproduce.py,Source record
+Fig. 6f,Reconstruction and validation,D7_tomography.zip,source/D7_raw/reference.npz,reproduce.py,Source record
+Fig. 6g,Reconstruction and validation,D7_tomography.zip,source/D7_probes.csv,reproduce.py,Source record
+Fig. 6g,Reconstruction and validation,D7_tomography.zip,source/D7_orientation.csv,reproduce.py,Source record
+Fig. 6g,Reconstruction and validation,D7_tomography.zip,source/D7_relative_um.csv,reproduce.py,Source record
+Fig. 6g,Reconstruction and validation,D7_tomography.zip,source/D7_reference_medians_um.csv,reproduce.py,Source record
+Fig. 6g,Reconstruction and validation,D6_inference.zip,source/D6_raw/gyroid_volumes.npz,reproduce.py,Source record
+Fig. 6g,Reconstruction and validation,D7_tomography.zip,source/D7_raw/173402.npz,reproduce.py,Source record
+Fig. 6g,Reconstruction and validation,D7_tomography.zip,source/D7_raw/175702.npz,reproduce.py,Source record
+Fig. 6g,Reconstruction and validation,D7_tomography.zip,source/D7_raw/paired_coordinates.npz,reproduce.py,Source record
+Fig. 6g,Reconstruction and validation,D7_tomography.zip,source/D7_raw/reference.npz,reproduce.py,Source record

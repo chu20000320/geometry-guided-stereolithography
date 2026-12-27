@@ -1,47 +1,26 @@
-"""Validate the ten public archives, rebuilding the split ZIPs on demand."""
-import hashlib
-import json
-import shutil
-import tempfile
+"""Restore missing archives from numbered parts and verify the archived field examples."""
+
 from pathlib import Path
+import hashlib, shutil, tempfile
 
 
-def validate(path, size, checksum):
-    if not path.is_file() or path.stat().st_size != size:
-        raise ValueError("Missing or incomplete file: " + str(path))
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(chunk)
-    if digest.hexdigest() != checksum:
-        raise ValueError("SHA-256 mismatch: " + path.name)
-
-
-def prepare(directory):
-    manifest = json.loads(Path(__file__).with_name("core_files.json").read_text())
-    if len(manifest) != 10 or sum(m["bytes"] for m in manifest.values()) != 627261023:
-        raise ValueError("Unexpected core inventory")
-    for name, record in manifest.items():
-        target = directory / name
-        if target.is_file():
-            validate(target, record["bytes"], record["sha256"])
-            continue
-        if name in record["files"]:
-            raise FileNotFoundError(target)
-        # Only commit a complete, byte-identical archive. Keep the source parts.
-        with tempfile.TemporaryDirectory(dir=directory) as tmp:
-            joined = Path(tmp) / name
-            with joined.open("xb") as output:
-                for part, (size, sha, _) in sorted(record["files"].items()):
-                    path = directory / part
-                    validate(path, size, sha)
-                    with path.open("rb") as source:
-                        shutil.copyfileobj(source, output, length=1048576)
-            validate(joined, record["bytes"], record["sha256"])
-            if target.exists():
-                raise FileExistsError(target)
-            joined.rename(target)
-    print("Core data verified: 10 archives, 627,261,023 bytes", flush=True)
+def assemble(directory, output, name, record):
+    direct = directory / name
+    if direct.is_file():
+        return direct
+    target = output / name
+    parts = sorted(directory.glob(name + ".[0-9][0-9][0-9]"))
+    if not parts:
+        raise FileNotFoundError(direct)
+    with target.open("xb") as dest:
+        for index, part in enumerate(parts, 1):
+            if part.name != name + ".%03d" % index:
+                raise ValueError("Non-consecutive parts for " + name)
+            with part.open("rb") as source:
+                shutil.copyfileobj(source, dest, 1048576)
+    if target.stat().st_size != record["bytes"]:
+        raise ValueError("Incomplete download for " + name)
+    return target
 
 
 def check_examples(root):

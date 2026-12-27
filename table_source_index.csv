@@ -1,0 +1,28 @@
+table,title,source,additional_source,sha256
+S1,Alumina formulations used in the experimental replay,D1_single_line.csv,,1912a391c35ea6b7abe01b09d6c3b49fa3b3f2e3bb18fd637b9d71d8999d1656
+S2,Measured and simulated dimensions for all 28 exposure conditions,D1_single_line.csv,,edb237d315937b5cbdec2b088fa937b9f990bfc66ec55ad6dbe93f193ba81e42
+S3,Formulation residuals and sensitivity to the resin mixing rule,D1_recipe_residuals.csv | D1_single_line.csv,,0093d63d0ae5c5120eb8c555e08471975559a957b3e4b2ea4393fd6bd0132279
+S4,Composition and numerical settings for the mixed-particle simulations,D2_group_coverage.csv,"Methods, optical coefficients",aa044564036589c186c990f97e7074773135bcc77672a000f115c098c36bdafc
+S5,Counts within printing groups and conditional response bins,D2_index.csv | D2_response_bins.csv,,3d3eab0b4728c84217222ab39825998b29c0bb257ba766f5d7167bf9603fd0c4
+S6,"Contour pairs available for training, validation and testing",D3_split_and_pairs.csv | D4_matched_predictions.csv,,46a4a05976771512fee7502bb63bb76c9e7f8f9e344d503b67b9b497b11eba9c
+S7,Material inference on matched targets across four architectures,D3_material_architectures.csv,,b18777e2ef2075e9afd66d0192fe29ef9f0dd1c3426786bd451a921f6e349db7
+S8,Distribution of lateral spread errors for the matched input comparison,D3_descriptor_errors.csv,,c938281363119f4de9f470af43e985588a734430325bc6bdd82f8d4d0839b5a6
+S9,Input controls and training settings for material estimation,D3_material_predicted.csv | D3_material_none.csv | D3_material_true.csv,"Methods, training protocol",c347d7e3e05744d8aa464f042217d752a60e54da8c39c6d9d275985de7466438
+S10,Three paired training runs for each material objective,D4_objectives.csv | D4_matched_predictions.csv,,9613170d003728e3333bfa252c149716739bd9c94afd46c8c04cc5b49c0abc66
+S11,Dose-field recovery and downstream material estimation,D4_scores.csv | D4_approximate_field.csv | D4_approximate_spread.csv,,bcafd1013485bb48097d5f3f92f357eaf71c99ffb1d977061b2c7d1380baf7b4
+S12,"Joint field training, separate spread supervision and teacher features",D4_key.csv | D4_scores.csv | D4_matched_predictions.csv,,87ec1884fade3bd7199f70bc225c9bd2b3e1ddb714077d418f7d4740694ecc5e
+S13,Information available to each agent role,D8_response_01_observation.json | D8_response_02_literature.json | D8_response_03_definition_review.json | D8_response_04_planning.json | D8_07_plan.json | D8_07_features.json,,9ad34cd418b0221c4e21bdc03c6556e0911d585826a8252e4b323cd72c8a27d0
+S14,Gyroid execution plan and registered prediction interfaces,D8_configuration.json | D8_response_01_observation.json | D8_response_02_literature.json | D8_response_03_definition_review.json | D8_response_04_planning.json | D6_budget.csv,,cfcf028d85bc48795bfd80cab29bf9993c9992b4dcc8b6bd2fb29a52318bbd6d
+S15,Screening response libraries on nine representative layers,D5_selection.csv | D5_screen.csv | D5_shortlist.csv | D5_pool.csv,,9a1ef1b966d66fb6f82190dcc380dce64a2f1519da59fabfa70ec13f8e94f831
+S16,Occurrence and dimensions of the twelve gyroid responses,D5_site_counts.csv | D5_responses.csv | D6_target_masks.npz,,9913311c3172d06039057bcf575fcf247d55dc4a16dbd5e00f8428366e519f9f
+S17,Boundary prediction and allocation of the search budget,D6_sdf.json | D6_budget.csv | D6_grid_paired_MC.csv,,3d1c31f2ef4fe4120955b72dcaf1cb38200c25b69b6d99b1e3922e2fcc35b9aa
+S18,Equal-budget searches for eight different material compositions,D6_grid_paired_MC.csv | D6_grid_paired_tasks.csv | D6_task_generation.csv,,bb4132f5cf63504d06a6925e296548697d556679069b78c6c5cac33576699801
+S19,Verification and selection of four candidates per geometry,D6_candidates.csv | D6_candidate_layers.csv | D6_contours.csv,,6e93ce1452db41b4ad6c5b42c546cde213408f27b2b53f35f345a5566924cebf
+S20,Gyroid printing groups and Monte Carlo contour overlap,D6_contours.csv | D6_all_groups.csv | D5_responses.csv,,374d607dabdbb604ab786883283b15182d668b2a38ab1d7d6c1c8f683517ac44
+S21,Micro-CT measurements for the two exposure conditions,D7_scans.csv | D7_scan_index.csv | D7_sections.csv | D7_probes.csv | D7_raw/173402.npz | D7_raw/175702.npz,,09a6326ea792c97239669d46437d54db49b2582ba42f2ace1b4ffbb066953778
+S22,Registration phase and full-window cross-sectional agreement,D7_173402_registration.json | D7_175702_registration.json | D7_sections.csv,,30f18046aac6f06857fcabf5b56588aa578942b54d6257f75a77c9d0e0002c04
+S23,Absolute and relative median wall thickness by inclination,D7_probes.csv | D7_orientation.csv | D7_relative_um.csv | D7_reference_medians_um.csv,,b735f48c02bcc096912a745c1eed0d65f97c5bebc1fc26018c82608eef4a0a30
+S24,Five-state LPBF data partitions and reviewed descriptors,D9_counts.csv | D8_07_features.json,"05_lpbf.zip, arrays.npz",18c5b1c88cd230d9878279dc9fc0db7c21d643152706a0acebe991d05f07c28f
+S25,Paired five-state scores and class-specific F1 differences,D9_paired_runs.csv | D9_five_class_f1.csv,,cc47fee78d0d650f512f14106c97d3ca4c388106578933b2453738bdf0a6df56
+S26,Three-class LPBF macro F1 by held-out fold and pooled across folds,D9_three_class.csv | D9_three_class_predictions.csv,,3023e583d29b35e6c5e9fd7656d5abbcda1e73d9964c3701fab3b06b57763d10
+S27,Keyhole detection on manually verified frames,D9_three_class_predictions.csv | D9_keyhole_detections.csv | D9_keyhole_probabilities.csv,,3ce4d9b11cd11182cf1d4ef796f07d83e5cde15d01c9aa40c0d7e44161bfc3d7
