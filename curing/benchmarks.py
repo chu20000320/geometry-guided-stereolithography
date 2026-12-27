@@ -23,33 +23,32 @@ def overlap(x, y):
 
 
 def withheld(src, out, obs):
-    base = src / "D6_raw/benchmark"
-    z = np.asarray(
-        [[(j in ix) for j in range(11)] for k in range(1, 12) for ix in combinations(range(11), k)]
-    )
-    codes = z.astype(int) @ (1 << np.arange(11))
-    ref = pd.read_csv(src / "D6_grid_subsets.csv")
-    np.testing.assert_array_equal(codes, ref.subset_code)
-    res = pd.read_csv(src / "D6_grid_resolution.csv")
-    counts = {}
-    for side in [51, 201, 101]:
+    base = src / "D6_raw/grid"
+    ref = pd.read_csv(base / "subsets.csv")
+    codes = ref.subset_code.to_numpy()
+    assert sorted(codes) == list(range(1, 4096))
+    z = (codes[:, None] & (1 << np.arange(12))) > 0
+    np.testing.assert_array_equal(z.sum(1), ref.k)
+    counts, grids = {}, []
+    for side in [201, 101]:
         data = np.load(base / ("grid_%d.npz" % side))
         step = (HIGH - LOW) / (2 * side)
         np.testing.assert_allclose(data["m"], grid(LOW + step, HIGH - step, side), atol=1e-12)
         best = data["i"].max(1)
-        if side == 201:
-            ok = best >= 0.95
-            counts["grid201"] = [
-                int(i.sum()) for i in (ok[:, 1], ok[:, 7], ok[:, 1] & ok[:, 7], ok.all(1))
-            ]
-            assert counts["grid201"] == [314, 107, 78, 53]
-        for threshold in (0.9, 0.925, 0.95, 0.975):
-            den = coverage(best, codes, threshold)
-            if side == 101:
-                np.testing.assert_array_equal(den, ref["count_" + str(threshold)])
-            rows = res[(res.grid == side) & (res.threshold == threshold)]
-            for row in rows.itertuples():
-                np.testing.assert_allclose(den[z.sum(1) == row.k].mean(), row.n_mean)
+        ok = best >= 0.95
+        den = coverage(best, codes, 0.95)
+        if side == 101:
+            np.testing.assert_array_equal(den, ref.feasible_count)
+        for k in range(1, 13):
+            fractions = den[ref.k.values == k] * 100.0 / side**2
+            grids.append([side, k, len(fractions), fractions.mean()])
+        counts["grid%d" % side] = [
+            int(i.sum()) for i in (ok[:, 6], ok[:, 9], ok[:, 6] & ok[:, 9], ok.all(1))
+        ]
+    assert counts["grid201"] == [202, 408, 36, 6] and counts["grid101"][-1] == 3
+    pd.DataFrame(grids, columns=["grid", "k", "subsets", "mean_feasible_pct"]).to_csv(
+        out / "feasibility.csv", index=False
+    )
     # Select on included contours alone. Access Monte Carlo data after freezing.
     costs = data["e"].min(1).astype(float)
     settings = data["e"].argmin(1)
@@ -67,12 +66,14 @@ def withheld(src, out, obs):
         for j in np.flatnonzero(~subset):
             rows.append([subset.sum(), code, ix, j + 1, settings[ix, j] + 1, scores[ix][j]])
     df = pd.DataFrame(rows, columns=["k", "subset_code", "index", "heldout", "trial_group", "mc"])
-    ref = pd.read_csv(src / "D6_grid_gyroid_mc_all_heldout.csv")
+    ref = pd.read_csv(base / "heldout.csv")
     pd.testing.assert_frame_equal(df, ref[df.columns], check_dtype=False)
     df.to_csv(out / "held_out.csv", index=False)
     for k, b in df.groupby("k"):
         counts[str(k)] = [len(b), int((b.mc >= 0.95).sum()), float(b.mc.mean())]
-    assert counts["1"][:2] == [110, 97] and counts["2"][:2] == [495, 495]
+    assert counts["1"][:2] == [132, 121] and counts["2"][:2] == [660, 660]
+    assert len(df) == 24564 and set(df[df.mc < 0.95].subset_code) == {64}
+    assert len(np.unique(picks)) == 4
     return counts
 
 

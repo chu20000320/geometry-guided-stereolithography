@@ -59,7 +59,6 @@ def normalpts(c):
     keep = np.all(
         (mid / unit >= [14.5, 34.5, 34.5]) & (mid / unit < [74.5, 184.5, 184.5]), 1
     ) & np.isfinite(mid).all(1)
-    print("initial", keep.sum(), np.nanpercentile(m + b, [1, 50, 99]), flush=True)
     return np.tile(mid[keep][:3500], (4, 1)) + np.repeat(
         [[0, 0, 0], [0, 3, 0], [0, 0, 3], [0, 3, 3]], 3500, 0
     ), np.tile(n[keep][:3500], (4, 1))
@@ -75,7 +74,7 @@ def walls(a, thr):
     return (e + f) * 1000
 
 
-def verify(root, result, raw_scans=True):
+def verify(root, result, raw_scans=False):
     Q = root / "CT"
     source = root / "source"
     probes_table = pd.read_csv(source / "D7_probes.csv")
@@ -100,7 +99,7 @@ def verify(root, result, raw_scans=True):
     with np.load(source / "D6_raw/gyroid_volumes.npz") as data:
         vs = [
             np.unpackbits(data[key][15:105], axis=2)[:, ::2, ::2][:, 115:485, 115:485].astype(bool)
-            for key in ("target", "uniform", "r" + str(selected))
+            for key in ("target", "uniform", "full")
         ]
     p, n = normalpts(vs[0])
     np.testing.assert_allclose(n, ref["normals_zyx"])

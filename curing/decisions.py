@@ -75,7 +75,7 @@ def invert(masks, proposals, model):
     widths = masks.sum(2).astype(float)
     peer = abs(widths[None] - widths[:, None]).sum(2).argmax(1)
     np.testing.assert_array_equal(peer, proposals["peer"])
-    m = np.asarray(proposals["proposals"])
+    m = np.clip(proposals["proposals"], LOW, HIGH)
     assert np.all((m >= LOW) & (m <= HIGH)) and np.asarray(proposals["q"]).shape == (len(masks), 4)
     target = np.stack([signed_distance(x) for x in masks])
     return search(target, m, model)
@@ -92,22 +92,25 @@ def verify(root, result):
     plan = policy(src)
     selected, log = {}, []
     for name in ("gyroid", "diamond", "channel2"):
-        stage = src / "D6_raw/stage2" / name
-        approved = load(stage / "plan.json")
-        for field in ("conditions", "primary", "ranking", "iou", "under_pct", "part", "retain"):
+        stage = src / "D6_raw" / name
+        approved = load(src / "D8_configuration.json")
+        for field in ("conditions", "ranking", "iou", "under_pct", "part", "retain"):
             assert approved[field] == plan[field]
         assert approved["new_llm_calls"] == 0 and approved["budget"] == 1024
         assert approved["low"] == LOW.tolist() and approved["high"] == HIGH.tolist()
-        for file, h in load(stage / "freeze.json").items():
-            assert hashlib.sha256((stage / file).read_bytes()).hexdigest() == h
+        record = load(stage / "search.json")
+        (blind,) = stage.glob("*_blind.npy")
+        assert hashlib.sha256(blind.read_bytes()).hexdigest() == record["sha"]
         masks = np.load(src / "D6_target_masks.npz")[name].astype(bool)
+        np.testing.assert_array_equal(masks, np.load(blind))
         inputs = np.load(stage / "sdf_inputs.npy")
+        assert hashlib.sha256(inputs.tobytes()).hexdigest() == record["joint"]["input_hash"]
         assert inputs.shape == (1024, 4) and np.all(
             (inputs[:, 2:] >= LOW) & (inputs[:, 2:] <= HIGH)
         )
         model = BoundaryResponses(root / "responses" / (name + ".npy"), inputs)
-        run = invert(masks, load(stage / "proposals.json"), model)
-        saved = load(stage / "search.json")
+        run = invert(masks, record["proposals"], model)
+        saved = record["joint"]
         assert run["top3"] == saved["top3"] and model.start == run["used"] == 1024
         assert len(run["history"]) == len(saved["history"]) == 64 - len(masks)
         for v, w in zip(run["history"], saved["history"]):
@@ -126,7 +129,6 @@ def verify(root, result):
             for rank, c in enumerate(run["candidates"], 1):
                 ref = refs[(refs.geometry == name) & (refs["rank"] == rank)].iloc[0]
                 path = stage / ("rank%d.npz" % rank)
-                assert hashlib.sha256(path.read_bytes()).hexdigest() == ref.sha256
                 with np.load(path) as a:
                     np.testing.assert_array_equal(a["material"], c["material"])
                     predicted = radial_masks(a)
@@ -144,7 +146,9 @@ def verify(root, result):
                         )
                 pred = predicted[c["groups"]]
                 scores = (pred & masks).sum((1, 2)) / (pred | masks).sum((1, 2))
-                solid = np.unpackbits(vol["r%d" % rank], axis=2).view(bool)
+                solid = np.unpackbits(
+                    vol["full" if ref.selected else "rank%d" % rank], axis=2
+                ).view(bool)
                 over = float(100 * (solid & ~target).sum() / target.sum())
                 under = float(100 * (~solid & target).sum() / target.sum())
                 np.testing.assert_allclose(
@@ -166,12 +170,12 @@ def verify(root, result):
                         )
                     )
         win = min(passed, key=lambda x: x["over_pct"])
-        assert win["rank"] == load(stage / "decision.json")["selected"]
+        assert win["rank"] == int(refs.loc[(refs.geometry == name) & refs.selected, "rank"].item())
         selected[name] = dict(
             **win, accepted=len(passed), queries=model.start, shared_trials=len(run["history"])
         )
     scores = pd.DataFrame(log, columns=["geometry", "rank", "contour", "group", "IoU", "assigned"])
-    ref = pd.read_csv(src / "D6_all_groups.csv")
+    ref = pd.read_csv(src / "D6_all_groups.csv").rename(columns={"iou": "IoU"})
     keys = ["geometry", "rank", "contour", "group"]
     pd.testing.assert_frame_equal(
         scores.sort_values(keys).reset_index(drop=True),

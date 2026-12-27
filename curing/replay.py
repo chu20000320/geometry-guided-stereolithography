@@ -1,4 +1,4 @@
-"""Generate 120 slices for each geometry and replay all eight arms per slice."""
+"""Generate 120 slices for each geometry and replay seven assignments per slice."""
 
 from pathlib import Path
 import json
@@ -93,81 +93,65 @@ def read(p):
     return json.loads(p.read_text(encoding="utf8"))
 
 
-def init_worker(root, name):
-    global layout, geom, banks, lut, design
-    geom = name
-    layout = root / "layouts" / geom
-    stage = root / "source/D6_raw/stage2" / geom
-    ref = kernels(root / "F5/design_verification_radial.npz")
-    design = kernels(root / "source/D5_design_radial.npz")
-    if name == "gyroid":
-        ix = read(root / "F5/sealed_map.json")["opaque_response_to_source_group"]
-    else:
-        ix = read(layout / "mapping.json")["original_indices"]
-    lut = {}
-    banks = dict.fromkeys(["uniform", "S05", "pair", "all"], ref)
-    for i, c in enumerate(read(stage / "search.json")["candidates"], 1):
-        key = "rank" + str(i)
-        banks[key] = kernels(stage / ("rank%d.npz" % i))
-        a = np.full(17, -1, dtype=np.int8)
-        a[ix] = c["groups"]
-        lut[key] = a
-
-
-def run_layer(k):
-    t = target(geom, k)
-    s = (np.argwhere(t[2::5, 2::5]) * 5 + 2).astype(np.int32)
-    masks = {"target": np.packbits(t, axis=1)}
-    with np.load(layout / ("L%03d.npz" % (k + 1))) as f:
-        plan = {"uniform": np.full(len(s), 4, dtype=np.int8)}
-        for a in ("S05", "pair", "all"):
-            plan[a] = f[a]
-            assert len(s) == len(f[a]) and f[a + "_counts"][1] <= 0.0015 * t.sum()
-            y = scatter(s, plan[a], design) >= 1
-            assert (~y & t).sum() <= 0.0015 * t.sum()
-            np.testing.assert_allclose([(y & ~t).sum(), (~y & t).sum()], f[a + "_counts"], atol=2)
-    for a, lookup in lut.items():
-        plan[a] = lookup[plan["all"]]
-        assert np.array_equal(plan[a] >= 0, plan["all"] >= 0)
-    rows = []
-    for a, g in plan.items():
-        y = expose(s, g, banks[a], k == (7 if geom == "gyroid" else 58))
-        rows.append([geom, a, k + 1, t.sum(), (y & ~t).sum(), (~y & t).sum(), (g >= 0).sum()])
-        if a == "uniform" or a in lut:
-            masks[a.replace("rank", "r")] = np.packbits(y, axis=1)
-    return rows, masks
-
-
 def verify(root, result):
-    src = root / "source"
-    summary = pd.read_csv(src / "D6_cross_summary.csv")
-    reference = pd.read_csv(src / "D6_layers.csv")
+    """Replay each final layout and each retained candidate from the recorded sites."""
+    s = root / "source"
+    design = pd.read_csv(s / "D5_layers.csv").set_index(["geometry", "layer", "arm"])
+    candidates = pd.read_csv(s / "D6_candidate_layers.csv").set_index(["geometry", "layer", "rank"])
+    choice = read(result / "selection.json")
     rows = []
-    for name in ("gyroid", "diamond", "channel2"):
-        print("Replaying", name, flush=True)
-        with np.load(src / "D6_raw" / (name + "_volumes.npz")) as a:
-            volumes = dict(a)
-        workers = int(os.environ.get("REPLAY_WORKERS", "3"))
-        with ProcessPoolExecutor(workers, initializer=init_worker, initargs=(root, name)) as pool:
-            for k, (layer, masks) in enumerate(pool.map(run_layer, range(120))):
-                for code, m in masks.items():
-                    assert np.array_equal(m, volumes[code][k]), (name, code, k)
-                rows.extend(layer)
-                if k % 20 == 19:
-                    print(name, k + 1, flush=True)
-    df = pd.DataFrame(
-        rows, columns=["geometry", "arm", "layer", "target", "over", "under", "retained"]
-    )
+    for geom in ("gyroid", "diamond", "channel2"):
+        print("Replaying", geom, flush=True)
+        stage = s / "D6_raw" / geom
+        volume = np.load(s / "D6_raw" / (geom + "_volumes.npz"))
+        masks = {k: volume[k] for k in volume.files}
+        source = np.load(s / ("D5_" + geom + "_sites.npz"))
+        layout = {k: source[k] for k in source.files}
+        groups = np.load(s / ("D5_" + geom + "_kernels.npz"))
+        banks = {r: kernels(stage / ("rank%d.npz" % r)) for r in range(1, 5)}
+        best = choice[geom]["rank"]
+        np.testing.assert_array_equal(banks[best], groups["replay_kernels"])
+        lookup = {}
+        for rank, item in enumerate(read(result / (geom + "_search.json"))["candidates"], 1):
+            lut = np.full(17, -1, dtype=np.int8)
+            lut[groups["group"] - 1] = item["groups"]
+            lookup[rank] = lut
+        for k in range(120):
+            truth = target(geom, k)
+            np.testing.assert_array_equal(np.packbits(truth, axis=1), masks["target"][k])
+            a, b = layout["offsets"][k : k + 2]
+            sites = layout["yx"][a:b]
+            np.testing.assert_array_equal(np.argwhere(truth[2::5, 2::5]) * 5 + 2, sites)
+            plans = {key: layout[key][a:b] for key in ["S01", "pair", "full"]}
+            plans["uniform"] = np.full(len(sites), 4, dtype=np.int8)
+            assert np.isin(plans["S01"], [-1, 0]).all() and np.isin(plans["pair"], [-1, 0, 4]).all()
+            for arm, y in plans.items():
+                ref = design.loc[(geom, k + 1, arm)]
+                active = y >= 0
+                assert active.sum() == ref.sites and truth.sum() == ref.area
+                if arm != "uniform":
+                    assert ref.design_under <= int(ref.area * 0.0015)
+                if arm == "full":
+                    np.testing.assert_array_equal(lookup[best][y], y)
+                for rank in range(1, 5) if arm == "full" else [best]:
+                    assigned = lookup[rank][y] if arm == "full" else y
+                    assert (assigned[active] >= 0).all()
+                    solid = expose(sites[active], assigned[active], banks[rank], False)
+                    key = arm if rank == best else "rank%d" % rank
+                    np.testing.assert_array_equal(np.packbits(solid, axis=1), masks[key][k])
+                    over, under = int((solid & ~truth).sum()), int((truth & ~solid).sum())
+                    if rank == best:
+                        assert (over, under) == (ref.over, ref.under)
+                    if arm == "full":
+                        ref2 = candidates.loc[(geom, k + 1, rank)]
+                        assert (over, under) == (ref2.over, ref2.under)
+                    rows.append(
+                        [geom, k + 1, key, rank, int(truth.sum()), over, under, int(active.sum())]
+                    )
+    df = pd.DataFrame(rows, columns="geometry layer arm rank area over under sites".split())
     df.to_csv(result / "recomputed_layers.csv", index=False)
-    for row in summary.itertuples():
-        block = df[(df.geometry == row.geometry) & (df.arm == row.arm)]
-        assert len(block) == 120
-        ratios = 100 * block[["over", "under"]].sum().values / block.target.sum()
-        np.testing.assert_allclose(ratios, [row.over_pct, row.under_pct], atol=1e-10)
-        if row.arm.startswith("rank"):
-            ref = reference[
-                (reference.geometry == row.geometry) & (reference["rank"] == int(row.arm[-1]))
-            ]
-            keys = ["layer", "target", "over", "under", "retained"]
-            np.testing.assert_array_equal(block[keys], ref.sort_values("layer")[keys])
-    return dict(layers=len(df), candidate_layers=len(reference), verified_layouts=9)
+    totals = df.groupby(["geometry", "arm"])[["area", "over", "under", "sites"]].sum()
+    for metric in ["over", "under"]:
+        totals[metric + "_pct"] = 100 * totals[metric] / totals.area
+    totals.to_csv(result / "replay_totals.csv")
+    return dict(layers=len(df), parts=3, layouts=12, candidates=12)
