@@ -36,10 +36,10 @@ def export(data, checkpoint, output):
             assert np.isfinite(values).all()
             write(name,values)
 
-        torch.set_num_threads(2)
+        torch.set_num_threads(3)
         for geom in ("channel2","diamond","gyroid"):
-            base="source/D6_raw/stage2/"+geom+"/"
-            record=json.loads(source.read(base+"search.json"))
+            base="source/D6_raw/"+geom+"/"
+            record=json.loads(source.read(base+"search.json"))["joint"]
             parts=[record["proposal_calls"]]+[
                 16*len(list(rows)) for _,rows in groupby(record["history"],lambda r:r["stage"])
             ]
@@ -65,4 +65,3 @@ if __name__=="__main__":
     p.add_argument("--output",type=Path,required=True)
     args=p.parse_args()
     export(args.data,args.state_dict,args.output)
-
